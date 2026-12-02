@@ -20,6 +20,7 @@ jobs:
           cd "$PROJ_DIR"
           xcodebuild -project NCERTNEETStudio.xcodeproj -scheme NCERTNEETStudio \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            GENERATE_INFOPLIST_FILE=YES VALIDATE_PRODUCT=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             -archivePath build/NCERTNEETStudio.xcarchive archive
       - name: Package IPA
