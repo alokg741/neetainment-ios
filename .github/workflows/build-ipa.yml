@@ -1,0 +1,29 @@
+name: Build Unsigned iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project
+        run: xcodegen generate
+      - name: Build Unsigned Archive
+        run: |
+          xcodebuild -project NCERTNEETStudio.xcodeproj -scheme NCERTNEETStudio \
+            -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -archivePath build/NCERTNEETStudio.xcarchive archive
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/NCERTNEETStudio.xcarchive/Products/Applications/NCERTNEETStudio.app Payload/
+          zip -r NCERTNEETStudio.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NCERTNEETStudio-ipa
+          path: NCERTNEETStudio.ipa
